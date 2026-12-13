@@ -30,3 +30,13 @@ export function notFound(message: string): AppError {
 export function conflict(message: string): AppError {
   return new AppError(409, message);
 }
+
+export function isUniqueConstraintError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
+    return false;
+  }
+  return (
+    err.message.includes("UNIQUE constraint failed") ||
+    err.message.includes("SQLITE_CONSTRAINT")
+  );
+}

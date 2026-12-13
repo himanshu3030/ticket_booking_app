@@ -1,11 +1,15 @@
 import { z } from "zod";
+import { EVENT_CATEGORIES } from "./db/schema";
 import { badRequest } from "./errors";
 
 /**
  * Validates unknown input against a Zod schema and throws a 400 AppError
  * with a concise, human-readable message on failure.
  */
-export function parseBody<T>(schema: z.ZodType<T>, input: unknown): T {
+export function parseBody<S extends z.ZodTypeAny>(
+  schema: S,
+  input: unknown
+): z.output<S> {
   const result = schema.safeParse(input ?? {});
   if (!result.success) {
     const first = result.error.issues[0];
@@ -27,3 +31,54 @@ export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email address"),
   password: z.string().min(1, "Password is required"),
 });
+
+const dateSchema = z
+  .union([z.string().trim().min(1, "Invalid date"), z.date()])
+  .transform((val, ctx) => {
+    const date = val instanceof Date ? val : new Date(val);
+    if (Number.isNaN(date.getTime())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invalid date",
+      });
+      return z.NEVER;
+    }
+    return date;
+  });
+
+export const createEventSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, "Event code is required")
+    .max(30, "Event code must be at most 30 characters"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Event name is required")
+    .max(120, "Event name must be at most 120 characters"),
+  venue: z
+    .string()
+    .trim()
+    .min(1, "Venue is required")
+    .max(120, "Venue must be at most 120 characters"),
+  category: z.enum(EVENT_CATEGORIES),
+  startsAt: dateSchema,
+  priceCents: z
+    .number()
+    .int("priceCents must be an integer")
+    .min(0, "priceCents must be at least 0"),
+  seatsAvailable: z
+    .number()
+    .int("seatsAvailable must be an integer")
+    .min(0, "seatsAvailable must be at least 0"),
+});
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided",
+  });
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;

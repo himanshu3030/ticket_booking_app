@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { config } from "../config";
 import { db } from "../db";
 import { users, type UserRole } from "../db/schema";
-import { conflict, unauthorized } from "../errors";
+import { conflict, isUniqueConstraintError, unauthorized } from "../errors";
 
 const BCRYPT_ROUNDS = 10;
 const JWT_EXPIRES_IN = "7d";
@@ -24,16 +24,6 @@ function signToken(user: PublicUser): string {
   return jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, {
     expiresIn: JWT_EXPIRES_IN,
   });
-}
-
-function isUniqueConstraintError(err: unknown): boolean {
-  if (!(err instanceof Error)) {
-    return false;
-  }
-  return (
-    err.message.includes("UNIQUE constraint failed") ||
-    err.message.includes("SQLITE_CONSTRAINT")
-  );
 }
 
 export async function register(
