@@ -33,9 +33,9 @@ const CATEGORY_LABELS = {
 
 export const categoryColors = {
   concert: "bg-indigo/10 text-indigo border-indigo/25",
-  conference: "bg-teal/10 text-teal border-teal/25",
+  conference: "bg-teal/10 text-teal-text border-teal/25",
   sports: "bg-marigold/15 text-ink border-marigold/40",
-  theatre: "bg-coral/10 text-coral border-coral/25",
+  theatre: "bg-coral/10 text-coral-text border-coral/25",
 };
 
 export function categoryLabel(category) {

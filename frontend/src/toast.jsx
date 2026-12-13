@@ -91,7 +91,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => dismissToast(item.id)}
                 aria-label="Dismiss notification"
-                className="shrink-0 rounded px-1.5 py-0.5 text-xs font-medium text-ink/60 hover:bg-paper hover:text-ink"
+                className="shrink-0 rounded px-1.5 py-0.5 text-xs font-medium text-ink/75 hover:bg-paper hover:text-ink"
               >
                 Close
               </button>

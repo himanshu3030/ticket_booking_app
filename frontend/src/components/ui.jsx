@@ -1,13 +1,13 @@
 export const inputClass =
-  "w-full rounded-lg border border-ink/20 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/45 transition-colors focus:border-indigo focus:outline-none";
+  "w-full rounded-lg border border-ink/20 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/50 transition-colors focus:border-indigo focus:outline-none";
 
 const BUTTON_VARIANTS = {
   primary:
-    "bg-indigo text-white hover:bg-indigo/90 disabled:bg-indigo/45 disabled:text-white/90",
+    "bg-indigo text-white hover:bg-indigo/90 disabled:bg-indigo/45 disabled:text-white",
   secondary:
-    "border border-ink/20 bg-white text-ink hover:bg-paper disabled:opacity-50",
+    "border border-ink/25 bg-white text-ink hover:bg-paper disabled:opacity-50",
   danger:
-    "bg-coral text-white hover:bg-coral/90 disabled:bg-coral/45 disabled:text-white/90",
+    "bg-coral-text text-white hover:bg-coral disabled:bg-coral-text/45 disabled:text-white",
   ghost:
     "text-ink/80 hover:bg-ink/5 hover:text-ink disabled:opacity-50",
 };
@@ -38,12 +38,12 @@ export function Field({ id, label, hint, error, children }) {
       </label>
       {children}
       {hint && !error ? (
-        <p id={`${id}-hint`} className="text-xs text-ink/65">
+        <p id={`${id}-hint`} className="text-xs text-ink/70">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-coral">
+        <p role="alert" className="text-xs font-medium text-coral-text">
           {error}
         </p>
       ) : null}
@@ -58,7 +58,7 @@ export function ErrorNote({ message, className = "" }) {
   return (
     <div
       role="alert"
-      className={`rounded-lg border border-coral/35 bg-coral/8 px-3.5 py-2.5 text-sm font-medium text-coral ${className}`}
+      className={`rounded-lg border border-coral/35 bg-coral/8 px-3.5 py-2.5 text-sm font-medium text-coral-text ${className}`}
     >
       {message}
     </div>
@@ -85,7 +85,7 @@ export function EmptyState({ title, description, action = null }) {
     <div className="rounded-2xl border border-ink/12 bg-white px-6 py-12 text-center">
       <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
       {description ? (
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-ink/70">
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-ink/75">
           {description}
         </p>
       ) : null}
