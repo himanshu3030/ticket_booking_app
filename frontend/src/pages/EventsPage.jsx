@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "../api";
+import BookModal from "../components/BookModal";
 import EventCard from "../components/EventCard";
 import {
   Button,
@@ -10,6 +11,7 @@ import {
   inputClass,
 } from "../components/ui";
 import { CATEGORIES, categoryLabel, rupeesToCents } from "../lib/format";
+import { useToast } from "../toast";
 
 export const INITIAL_FILTERS = {
   name: "",
@@ -84,10 +86,12 @@ export default function EventsPage() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const requestIdRef = useRef(0);
   const hasMountedRef = useRef(false);
+  const { showToast } = useToast();
 
   const query = useMemo(() => toQuery(filters), [filters]);
   const hasActiveFilters = Object.keys(query).length > 0;
@@ -301,10 +305,25 @@ export default function EventsPage() {
       {!loading && !error && events.length > 0 ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={() => {}} />
+            <EventCard
+              key={event.id}
+              event={event}
+              onBook={(ev) => setSelectedEvent(ev)}
+            />
           ))}
         </div>
       ) : null}
+
+      <BookModal
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+        onSuccess={(tickets) => {
+          const name = selectedEvent?.name ?? "event";
+          setSelectedEvent(null);
+          showToast(`Booked ${tickets} ticket(s) for ${name}`);
+          fetchEvents(query);
+        }}
+      />
     </section>
   );
 }
