@@ -67,7 +67,8 @@ npm run dev
 
 Default `.env.example` settings:
 - `PORT=3000`
-- `DATABASE_URL=file:./dev.db`
+- `DATABASE_URL=file:./dev.db` (or your Turso `libsql://...` URL)
+- `DATABASE_AUTH_TOKEN=` (leave empty for local SQLite file; required for Turso)
 - `JWT_SECRET=dev-only-jwt-secret` (required when `NODE_ENV=production`)
 - `ADMIN_EMAILS=admin@example.com`
 
