@@ -162,7 +162,8 @@ export default function AdminPage() {
     setError("");
     try {
       const data = await api.listEvents();
-      setEvents(data);
+      // Show newest-created events first while keeping backend API sorted by startsAt per spec.
+      setEvents([...data].sort((a, b) => b.id - a.id));
     } catch (err) {
       setError(err.message);
     } finally {

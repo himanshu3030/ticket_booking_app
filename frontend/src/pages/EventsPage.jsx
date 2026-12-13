@@ -108,7 +108,8 @@ export default function EventsPage() {
           : await api.listEvents();
 
       if (requestId === requestIdRef.current) {
-        setEvents(data);
+        // Show newest-created events first while keeping backend API sorted by startsAt per spec.
+        setEvents([...data].sort((a, b) => b.id - a.id));
       }
     } catch (err) {
       if (requestId === requestIdRef.current) {
