@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import * as api from "../api";
 import { useAuth } from "../auth";
@@ -11,8 +11,14 @@ export default function AuthPage({ mode = "login" }) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setShowPassword(false);
+    setError("");
+  }, [mode]);
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -77,18 +83,29 @@ export default function AuthPage({ mode = "login" }) {
             label="Password"
             hint={isRegister ? "At least 8 characters" : undefined}
           >
-            <input
-              id="auth-password"
-              type="password"
-              required
-              minLength={isRegister ? 8 : undefined}
-              maxLength={isRegister ? 128 : undefined}
-              autoComplete={isRegister ? "new-password" : "current-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-describedby={isRegister ? "auth-password-hint" : undefined}
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                id="auth-password"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={isRegister ? 8 : undefined}
+                maxLength={isRegister ? 128 : undefined}
+                autoComplete={isRegister ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-describedby={isRegister ? "auth-password-hint" : undefined}
+                className={`${inputClass} pr-16`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-1 right-1 rounded-md px-2.5 text-xs font-semibold text-ink/75 hover:bg-paper hover:text-ink"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </Field>
 
           <Button type="submit" disabled={busy} className="w-full">
