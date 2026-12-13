@@ -33,6 +33,23 @@ export function parseId(raw: unknown): number {
   return id;
 }
 
+/**
+ * Validates that an integer field in req.body is a strict JSON number >= 1
+ * (rejecting strings, floats, booleans, null, and missing values).
+ */
+export function requireWholeNumber(body: unknown, field: string): number {
+  const value =
+    typeof body === "object" && body !== null
+      ? (body as Record<string, unknown>)[field]
+      : undefined;
+
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    throw badRequest(`${field} must be a whole number of at least 1`);
+  }
+
+  return value;
+}
+
 export const credentialsSchema = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email address"),
   password: z
