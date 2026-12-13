@@ -1,5 +1,7 @@
 import express from "express";
+import jwt from "jsonwebtoken";
 import request from "supertest";
+import { config } from "../src/config";
 import { authenticate, requireAdmin } from "../src/middleware/auth";
 import { errorHandler } from "../src/middleware/errorHandler";
 import { bearer, resetDb, signup, signupAdmin } from "./helpers";
@@ -11,6 +13,9 @@ function createMiddlewareTestApp() {
   });
   testApp.get("/admin-only", authenticate, requireAdmin, (_req, res) => {
     res.status(200).json({ ok: true });
+  });
+  testApp.get("/boom", () => {
+    throw new Error("database connection string leaked");
   });
   testApp.use(errorHandler);
   return testApp;
@@ -41,6 +46,31 @@ describe("Auth middleware (authenticate & requireAdmin)", () => {
       .set(bearer("not.a.valid.jwt"));
     expect(garbage.status).toBe(401);
     expect(garbage.body).toEqual({ error: expect.any(String) });
+
+    const emptyBearer = await request(testApp)
+      .get("/protected")
+      .set("Authorization", "Bearer   ");
+    expect(emptyBearer.status).toBe(401);
+
+    const badClaims = jwt.sign(
+      { sub: "not-a-number", role: "SUPERADMIN" },
+      config.jwtSecret
+    );
+    const badClaimsRes = await request(testApp)
+      .get("/protected")
+      .set(bearer(badClaims));
+    expect(badClaimsRes.status).toBe(401);
+  });
+
+  it("masks unexpected internal errors as 500 without leaking details", async () => {
+    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const res = await request(testApp).get("/boom");
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({ error: "Internal server error" });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("allows valid JWT and attaches user { id, role } to res.locals", async () => {

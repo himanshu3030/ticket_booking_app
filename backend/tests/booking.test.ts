@@ -161,6 +161,12 @@ describe("POST /api/events/:id/book", () => {
       .set(bearer(user.token))
       .send({ tickets: 1 });
     expect(badId.status).toBe(400);
+
+    const zeroId = await request(app)
+      .post("/api/events/0/book")
+      .set(bearer(user.token))
+      .send({ tickets: 1 });
+    expect(zeroId.status).toBe(400);
   });
 
   it("returns 400 when trying to book an event that has already started", async () => {
