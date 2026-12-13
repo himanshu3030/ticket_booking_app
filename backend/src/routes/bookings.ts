@@ -25,3 +25,28 @@ bookingsRouter.post(
     }
   }
 );
+
+bookingsRouter.get("/bookings/me", authenticate, async (_req, res, next) => {
+  try {
+    const user = res.locals.user as AuthenticatedUser;
+    const list = await bookingService.listBookingsForUser(user.id);
+    res.status(200).json(list);
+  } catch (err) {
+    next(err);
+  }
+});
+
+bookingsRouter.post(
+  "/bookings/:id/cancel",
+  authenticate,
+  async (req, res, next) => {
+    try {
+      const bookingId = parseId(req.params.id);
+      const user = res.locals.user as AuthenticatedUser;
+      const cancelled = await bookingService.cancelBooking(user.id, bookingId);
+      res.status(200).json(cancelled);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
