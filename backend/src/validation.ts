@@ -19,6 +19,20 @@ export function parseBody<S extends z.ZodTypeAny>(
   return result.data;
 }
 
+/**
+ * Parses a route :id parameter and ensures it is a positive integer.
+ */
+export function parseId(raw: unknown): number {
+  if (typeof raw !== "string" || !/^\d+$/.test(raw)) {
+    throw badRequest("Invalid id: must be a positive integer");
+  }
+  const id = Number(raw);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw badRequest("Invalid id: must be a positive integer");
+  }
+  return id;
+}
+
 export const credentialsSchema = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email address"),
   password: z
