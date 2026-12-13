@@ -5,6 +5,7 @@ import {
   createEventSchema,
   parseBody,
   parseId,
+  searchEventsQuerySchema,
   updateEventSchema,
 } from "../validation";
 
@@ -14,6 +15,17 @@ eventsRouter.get("/", authenticate, async (_req, res, next) => {
   try {
     const list = await eventService.listUpcomingEvents();
     res.status(200).json(list);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Declared before any /:id route so "/search" is never matched as an event id.
+eventsRouter.get("/search", authenticate, async (req, res, next) => {
+  try {
+    const filters = parseBody(searchEventsQuerySchema, req.query);
+    const results = await eventService.searchEvents(filters);
+    res.status(200).json(results);
   } catch (err) {
     next(err);
   }

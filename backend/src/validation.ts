@@ -96,3 +96,46 @@ export const updateEventSchema = createEventSchema
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+const optionalNonNegativeIntQuery = z
+  .string()
+  .trim()
+  .transform((val, ctx) => {
+    if (!/^\d+$/.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Must be a non-negative integer",
+      });
+      return z.NEVER;
+    }
+    const num = Number(val);
+    if (!Number.isSafeInteger(num)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Must be a valid integer",
+      });
+      return z.NEVER;
+    }
+    return num;
+  })
+  .optional();
+
+export const searchEventsQuerySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  venue: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  category: z.enum(EVENT_CATEGORIES).optional(),
+  from: dateSchema.optional(),
+  to: dateSchema.optional(),
+  minPriceCents: optionalNonNegativeIntQuery,
+  maxPriceCents: optionalNonNegativeIntQuery,
+});
+
+export type SearchEventsFilters = z.output<typeof searchEventsQuerySchema>;

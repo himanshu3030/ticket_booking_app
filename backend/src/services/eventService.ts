@@ -1,8 +1,13 @@
-import { and, asc, eq, gt, ne } from "drizzle-orm";
+import { and, asc, eq, gt, gte, lte, ne, sql, type SQL } from "drizzle-orm";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { db } from "../db";
 import { bookings, events } from "../db/schema";
 import { conflict, isUniqueConstraintError, notFound } from "../errors";
-import type { CreateEventInput, UpdateEventInput } from "../validation";
+import type {
+  CreateEventInput,
+  SearchEventsFilters,
+  UpdateEventInput,
+} from "../validation";
 
 export async function createEvent(input: CreateEventInput) {
   const [existing] = await db
@@ -31,6 +36,43 @@ export async function listUpcomingEvents() {
     .select()
     .from(events)
     .where(gt(events.startsAt, now))
+    .orderBy(asc(events.startsAt));
+}
+
+function containsCaseInsensitive(column: AnySQLiteColumn, term: string): SQL {
+  const escaped = term.toLowerCase().replace(/[\\%_]/g, "\\$&");
+  return sql`LOWER(${column}) LIKE ${`%${escaped}%`} ESCAPE '\\'`;
+}
+
+export async function searchEvents(filters: SearchEventsFilters) {
+  const conditions: SQL[] = [gt(events.startsAt, new Date())];
+
+  if (filters.name) {
+    conditions.push(containsCaseInsensitive(events.name, filters.name));
+  }
+  if (filters.venue) {
+    conditions.push(containsCaseInsensitive(events.venue, filters.venue));
+  }
+  if (filters.category) {
+    conditions.push(eq(events.category, filters.category));
+  }
+  if (filters.from) {
+    conditions.push(gte(events.startsAt, filters.from));
+  }
+  if (filters.to) {
+    conditions.push(lte(events.startsAt, filters.to));
+  }
+  if (filters.minPriceCents !== undefined) {
+    conditions.push(gte(events.priceCents, filters.minPriceCents));
+  }
+  if (filters.maxPriceCents !== undefined) {
+    conditions.push(lte(events.priceCents, filters.maxPriceCents));
+  }
+
+  return db
+    .select()
+    .from(events)
+    .where(and(...conditions))
     .orderBy(asc(events.startsAt));
 }
 
