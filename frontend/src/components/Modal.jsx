@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef } from "react";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function Modal({ open, title, onClose, children }) {
   const titleId = useId();
   const panelRef = useRef(null);
@@ -16,17 +19,40 @@ export default function Modal({ open, title, onClose, children }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Move focus into the dialog on open without stealing focus on re-renders.
-    const focusTarget =
+    // Prefer focusing the first form field inside the dialog rather than the Close button.
+    const preferredTarget =
       panelRef.current?.querySelector(
-        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      ) ?? panelRef.current;
-    focusTarget?.focus();
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [data-autofocus]'
+      ) ??
+      panelRef.current?.querySelector(FOCUSABLE_SELECTOR) ??
+      panelRef.current;
+    preferredTarget?.focus();
 
     function handleKeyDown(e) {
       if (e.key === "Escape") {
         e.stopPropagation();
         onCloseRef.current?.();
+        return;
+      }
+
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+        );
+        if (focusables.length === 0) {
+          e.preventDefault();
+          panelRef.current.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
 
@@ -69,7 +95,7 @@ export default function Modal({ open, title, onClose, children }) {
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg px-2 py-1 text-sm font-medium text-ink/65 hover:bg-paper hover:text-ink"
+            className="rounded-lg px-2.5 py-1 text-sm font-medium text-ink/75 hover:bg-paper hover:text-ink"
           >
             Close
           </button>

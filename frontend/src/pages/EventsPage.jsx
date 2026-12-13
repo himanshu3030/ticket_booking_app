@@ -221,7 +221,7 @@ export default function EventsPage() {
               </select>
             </Field>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field id="filter-from" label="From date">
                 <input
                   id="filter-from"
@@ -303,14 +303,20 @@ export default function EventsPage() {
       ) : null}
 
       {!loading && !error && events.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {events.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              onBook={(ev) => setSelectedEvent(ev)}
-            />
-          ))}
+        <div className="space-y-4">
+          <p className="text-sm font-medium text-ink/70" aria-live="polite">
+            {events.length} {events.length === 1 ? "event" : "events"}{" "}
+            {hasActiveFilters ? "matching your filters" : "upcoming"}
+          </p>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {events.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                onBook={(ev) => setSelectedEvent(ev)}
+              />
+            ))}
+          </div>
         </div>
       ) : null}
 

@@ -130,8 +130,8 @@ export default function BookingsPage() {
                       <span
                         className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                           isCancelled
-                            ? "border-ink/15 bg-paper text-ink/70"
-                            : "border-teal/30 bg-teal/10 text-teal"
+                            ? "border-ink/15 bg-paper text-ink/75"
+                            : "border-teal/30 bg-teal/10 text-teal-text"
                         }`}
                       >
                         {isCancelled ? "Cancelled" : "Confirmed"}
@@ -142,9 +142,11 @@ export default function BookingsPage() {
                       <h2 className="font-display text-xl font-bold text-ink">
                         {booking.event.name}
                       </h2>
-                      <p className="mt-0.5 text-sm text-ink/70">
+                      <p className="mt-0.5 text-sm text-ink/75">
                         {booking.event.venue} ·{" "}
-                        {formatDateTime(booking.event.startsAt)}
+                        <time dateTime={booking.event.startsAt}>
+                          {formatDateTime(booking.event.startsAt)}
+                        </time>
                       </p>
                     </div>
                   </div>
@@ -163,21 +165,23 @@ export default function BookingsPage() {
 
                 <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-ink/10 pt-4 text-sm sm:grid-cols-3">
                   <div>
-                    <dt className="text-ink/60">Tickets</dt>
-                    <dd className="mt-0.5 font-display font-bold text-ink">
+                    <dt className="text-ink/70">Tickets</dt>
+                    <dd className="mt-0.5 font-display font-bold tabular-nums text-ink">
                       {booking.tickets}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ink/60">Total paid</dt>
-                    <dd className="mt-0.5 font-display font-bold text-ink">
+                    <dt className="text-ink/70">Total paid</dt>
+                    <dd className="mt-0.5 font-display font-bold tabular-nums text-ink">
                       {formatMoney(booking.totalPriceCents)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-ink/60">Booked on</dt>
+                    <dt className="text-ink/70">Booked on</dt>
                     <dd className="mt-0.5 font-medium text-ink">
-                      {formatDateTime(booking.bookedAt)}
+                      <time dateTime={booking.bookedAt}>
+                        {formatDateTime(booking.bookedAt)}
+                      </time>
                     </dd>
                   </div>
                 </dl>

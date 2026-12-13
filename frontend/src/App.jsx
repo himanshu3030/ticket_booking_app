@@ -22,7 +22,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <Navbar />
-      <main id="main-content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl px-4 py-8 focus:outline-none sm:px-6"
+      >
         <Routes>
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />

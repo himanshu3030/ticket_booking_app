@@ -240,14 +240,19 @@ export default function AdminPage() {
                 <h2 className="font-display text-xl font-bold text-ink">
                   {event.name}
                 </h2>
-                <p className="text-sm text-ink/70">
-                  {event.venue} · {formatDateTime(event.startsAt)}
+                <p className="text-sm text-ink/75">
+                  {event.venue} ·{" "}
+                  <time dateTime={event.startsAt}>
+                    {formatDateTime(event.startsAt)}
+                  </time>
                 </p>
-                <p className="text-sm font-medium text-ink">
+                <p className="text-sm font-medium tabular-nums text-ink">
                   {formatMoney(event.priceCents)} ·{" "}
                   <span
                     className={
-                      event.seatsAvailable <= 10 ? "text-coral" : "text-ink/75"
+                      event.seatsAvailable <= 10
+                        ? "font-semibold text-coral-text"
+                        : "text-ink/75"
                     }
                   >
                     {event.seatsAvailable} seats left
@@ -255,7 +260,7 @@ export default function AdminPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
                 <Button
                   variant="secondary"
                   onClick={() => setSeatsEvent(event)}
