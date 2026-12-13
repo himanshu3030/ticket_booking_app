@@ -6,3 +6,5 @@ node_modules/
 .env
 dist/
 coverage/
+BACKEND_SPEC.md
+BACKEND_PROMPTS_ALL_PARTS.md
