@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import request from "supertest";
 import app from "../src/app";
 import { db } from "../src/db";
@@ -112,4 +113,17 @@ export async function insertEvent(overrides: InsertEventOverrides = {}) {
     .returning();
 
   return created;
+}
+
+export async function seatsOf(eventId: number): Promise<number> {
+  const [row] = await db
+    .select({ seatsAvailable: events.seatsAvailable })
+    .from(events)
+    .where(eq(events.id, eventId));
+
+  if (!row) {
+    throw new Error(`Event ${eventId} not found in seatsOf`);
+  }
+
+  return row.seatsAvailable;
 }
