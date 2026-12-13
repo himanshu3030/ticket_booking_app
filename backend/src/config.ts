@@ -36,6 +36,7 @@ export const config = {
   nodeEnv,
   port: parsePort(process.env.PORT),
   databaseUrl: process.env.DATABASE_URL ?? "file:./dev.db",
+  databaseAuthToken: process.env.DATABASE_AUTH_TOKEN?.trim() || undefined,
   jwtSecret: resolveJwtSecret(nodeEnv, process.env.JWT_SECRET),
   adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS),
 };

@@ -10,7 +10,10 @@ import { config } from "../config";
  */
 export async function runMigrations(): Promise<void> {
   const migrationsFolder = path.resolve(process.cwd(), "drizzle");
-  const migrationClient = createClient({ url: config.databaseUrl });
+  const migrationClient = createClient({ 
+    url: config.databaseUrl,
+    authToken: config.databaseAuthToken,
+  });
   const migrationDb = drizzle(migrationClient);
 
   try {

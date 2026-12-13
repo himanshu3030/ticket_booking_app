@@ -5,6 +5,7 @@ import * as schema from "./schema";
 
 export const client = createClient({
   url: config.databaseUrl,
+  authToken: config.databaseAuthToken,
 });
 
 export const db = drizzle(client, { schema });
