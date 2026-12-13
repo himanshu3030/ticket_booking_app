@@ -128,3 +128,19 @@ export async function deleteEvent(id: number): Promise<void> {
     }
   });
 }
+
+export async function addSeats(id: number, seats: number) {
+  const [updated] = await db
+    .update(events)
+    .set({
+      seatsAvailable: sql`${events.seatsAvailable} + ${seats}`,
+    })
+    .where(eq(events.id, id))
+    .returning();
+
+  if (!updated) {
+    throw notFound("Event not found");
+  }
+
+  return updated;
+}

@@ -5,6 +5,7 @@ import {
   createEventSchema,
   parseBody,
   parseId,
+  requireWholeNumber,
   searchEventsQuerySchema,
   updateEventSchema,
 } from "../validation";
@@ -61,6 +62,22 @@ eventsRouter.delete(
       const id = parseId(req.params.id);
       await eventService.deleteEvent(id);
       res.status(204).send();
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+eventsRouter.post(
+  "/:id/add-seats",
+  authenticate,
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const id = parseId(req.params.id);
+      const seats = requireWholeNumber(req.body, "seats");
+      const updated = await eventService.addSeats(id, seats);
+      res.status(200).json(updated);
     } catch (err) {
       next(err);
     }
