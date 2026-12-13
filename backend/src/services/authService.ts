@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { config } from "../config";
 import { db } from "../db";
 import { users, type UserRole } from "../db/schema";
-import { conflict } from "../errors";
+import { conflict, unauthorized } from "../errors";
 
 const BCRYPT_ROUNDS = 10;
 const JWT_EXPIRES_IN = "7d";
@@ -80,4 +80,41 @@ export async function register(
     }
     throw err;
   }
+}
+
+export async function login(
+  email: string,
+  password: string
+): Promise<AuthResult> {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      passwordHash: users.passwordHash,
+      role: users.role,
+    })
+    .from(users)
+    .where(eq(users.email, normalizedEmail));
+
+  if (!user) {
+    throw unauthorized("Invalid email or password");
+  }
+
+  const passwordValid = await bcrypt.compare(password, user.passwordHash);
+  if (!passwordValid) {
+    throw unauthorized("Invalid email or password");
+  }
+
+  const publicUser: PublicUser = {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+  };
+
+  return {
+    user: publicUser,
+    token: signToken(publicUser),
+  };
 }
